@@ -1,0 +1,69 @@
+# Cost Management & FinOps Platform Configuration
+
+aws:
+  cost_explorer:
+    enabled: true
+    granularity: DAILY
+    metrics:
+      - BlendedCost
+      - UnblendedCost
+      - UsageQuantity
+    time_period_days: 30
+
+kubecost:
+  enabled: true
+  api_timeout: 30
+  retry_attempts: 3
+  endpoints:
+    cost_allocation: /model/allocation
+    asset_costs: /model/assets
+    efficiency: /model/efficiency
+
+infracost:
+  enabled: true
+  currency: USD
+  output_format: json
+
+recommendations:
+  enabled: true
+  check_interval_hours: 24
+  rules:
+    - name: idle_resources
+      enabled: true
+      threshold_days: 7
+    - name: oversized_instances
+      enabled: true
+      utilization_threshold: 30
+    - name: unused_resources
+      enabled: true
+      threshold_days: 30
+
+alerts:
+  enabled: true
+  channels:
+    - type: console
+      enabled: true
+    - type: email
+      enabled: false
+    - type: webhook
+      enabled: false
+      url: ""
+  rules:
+    - name: cost_spike
+      enabled: true
+      threshold_percent: 50
+    - name: budget_exceeded
+      enabled: true
+    - name: anomaly_detection
+      enabled: true
+
+data_processing:
+  batch_size: 100
+  retention_days: 90
+  storage_path: ./data
+
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: ./logs/finops.log
+
